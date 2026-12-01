@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/particles.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/blackbulls.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cyberfx.css') }}">
     
     {% block extra_css %}{% endblock %}
 </head>
@@ -40,6 +41,7 @@
             </nav>
 
             <div class="header-actions">
+                <button class="sound-toggle-btn" id="effects-toggle" type="button" aria-pressed="true">FX ON</button>
                 <button class="sound-toggle-btn" id="sound-toggle-btn" type="button">
                     🔊 SOUND ON
                 </button>
@@ -48,6 +50,7 @@
 
         <!-- Main Content Injection -->
         <main class="main-content" id="main-content">
+            <div class="cyber-hud"><span>✦ CRYPTO TRAINING</span><span id="lab-link-status">LAB READY</span><span id="lab-session-clock">SESSION 00:00</span></div>
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     <div class="flash-messages">
@@ -77,6 +80,7 @@
     <script src="{{ url_for('static', filename='js/challenge_engine.js') }}"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     <script src="{{ url_for('static', filename='js/interface.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/cyberfx.js') }}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

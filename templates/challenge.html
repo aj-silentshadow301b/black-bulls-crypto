@@ -105,6 +105,8 @@
                 </button>
             </div>
         </form>
+        <p class="field-help">Enter to verify · Each hint costs 15 XP.</p>
+        <section class="cipher-workbench" aria-label="Local cipher analysis"><div class="workbench-heading">ARTIFACT ANALYZER <small>BROWSER ONLY</small></div><p>Transform this ciphertext locally without changing progress.</p><div class="workbench-tools"><button type="button" data-analyze="base64">Decode Base64</button><button type="button" data-analyze="hex">Decode hex</button><button type="button" data-analyze="rot13">Apply ROT13</button><button type="button" data-analyze="reset">Reset</button></div><output id="analyzer-output" aria-live="polite">Choose a transform. Transforms can be chained.</output></section>
 
         <!-- 3-Tier Progressive Hint Accordion -->
         <div style="margin-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 1.25rem;">
@@ -132,7 +134,7 @@
 </div>
 
 <!-- Success Spell Unlock Overlay Modal -->
-<div class="spell-unlock-modal" id="spell-unlock-modal">
+<div class="spell-unlock-modal" id="spell-unlock-modal" role="dialog" aria-modal="true" aria-labelledby="unlocked-spell-title" tabindex="-1">
     <div class="magic-circle-ring">
         <svg viewBox="0 0 100 100" style="width: 120px; height: 120px; fill: var(--color-gold-bright);">
             <path d="M50 10 L60 40 L90 50 L60 60 L50 90 L40 60 L10 50 L40 40 Z"/>

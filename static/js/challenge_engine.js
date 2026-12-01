@@ -44,7 +44,7 @@ class GrimoireChallengeEngine {
     async submitFlag() {
         const flagInput = document.getElementById('flag-input-field');
         const statusMsg = document.getElementById('submission-status-msg');
-        if (!flagInput) return;
+        if (!flagInput || this.submitting) return;
 
         const submittedFlag = flagInput.value.strip ? flagInput.value.strip() : flagInput.value.trim();
         if (!submittedFlag) {
@@ -55,10 +55,18 @@ class GrimoireChallengeEngine {
             return;
         }
 
+        if (!/^OFFHA\{[^\r\n]+\}$/.test(submittedFlag)) { statusMsg.textContent = 'Use the full flag format: OFFHA{your_solution}.'; flagInput.focus(); return; }
+        this.submitting = true;
+        const button = document.getElementById('btn-submit-flag');
+        button.disabled = true; button.textContent = 'VERIFYING SEAL…';
+        document.getElementById('flag-submit-form').setAttribute('aria-busy','true');
+        statusMsg.textContent = 'Verifying… The free lab server may need a minute to wake.';
+        document.querySelector('.grimoire-artifact-box').classList.add('verifying');
         if (window.soundEngine) window.soundEngine.playSpellCast();
 
         try {
             const resp = await fetch('/api/submit', {
+                signal: AbortSignal.timeout(90000),
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -79,8 +87,12 @@ class GrimoireChallengeEngine {
         } catch (err) {
             console.error('Submission error:', err);
             if (statusMsg) {
-                statusMsg.innerText = 'Server error during spell verification.';
+                statusMsg.innerText = 'Lab unavailable or waking up. Your flag is still here; retry in a minute.';
             }
+        } finally {
+            this.submitting = false; button.disabled = false; button.textContent = 'CAST SPELL';
+            document.getElementById('flag-submit-form').removeAttribute('aria-busy');
+            document.querySelector('.grimoire-artifact-box').classList.remove('verifying');
         }
     }
 
@@ -105,6 +117,8 @@ class GrimoireChallengeEngine {
 
         if (modal) {
             modal.style.display = 'flex';
+            document.body.appendChild(modal); document.getElementById('main-content').inert = true; nextBtn.focus();
+            modal.onkeydown = e => { if (e.key === 'Tab') { e.preventDefault(); nextBtn.focus(); } if (e.key === 'Escape') { modal.style.display = 'none'; document.getElementById('main-content').inert = false; document.getElementById('flag-input-field').focus(); } };
         }
     }
 
