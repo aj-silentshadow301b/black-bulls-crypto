@@ -1,6 +1,6 @@
 import hmac
 
-from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for, abort
 from app.services.progress_service import ProgressService
 from app.services.story_engine import StoryEngine
 from app.models import Challenge, PlayerProgress, User, ChallengeAttempt
@@ -45,7 +45,8 @@ def challenge_page(chapter_id):
     chal = Challenge.query.filter_by(chapter_id=chapter_id).first()
     story = StoryEngine.get_chapter_story(chapter_id)
     hints_used = ProgressService.get_hints_used(user.id, chal.id) if chal else []
-    return render_template("challenge.html", user=user, chapter_id=chapter_id, challenge=chal, story=story, prog=prog, hints_used=hints_used)
+    unlocked_hints = {i: chal.get_hints()[i - 1] for i in hints_used if 1 <= i <= len(chal.get_hints())}
+    return render_template("challenge.html", user=user, chapter_id=chapter_id, challenge=chal, story=story, prog=prog, hints_used=hints_used, unlocked_hints=unlocked_hints)
 
 @main_bp.route("/archive")
 def archive():
@@ -55,7 +56,9 @@ def archive():
 @main_bp.route("/admin", methods=["GET", "POST"])
 def admin():
     configured_pass = current_app.config.get("ADMIN_PASSCODE", "")
-    supplied = request.args.get("passcode") or request.form.get("passcode")
+    if not configured_pass:
+        abort(404)
+    supplied = request.form.get("passcode")
     if not configured_pass or not supplied or not hmac.compare_digest(supplied, configured_pass):
         return render_template("admin_login.html")
     users = User.query.all()

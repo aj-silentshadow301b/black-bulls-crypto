@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
         resetBtn.addEventListener('click', async () => {
             if (confirm('Are you sure you want to reset your Grimoire progress back to Chapter 1?')) {
                 try {
-                    const resp = await fetch('/api/reset', { method: 'POST' });
+                    const resp = await fetch('/api/reset', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
                     const res = await resp.json();
                     if (res.status === 'success') {
                         window.location.href = '/grimoire';

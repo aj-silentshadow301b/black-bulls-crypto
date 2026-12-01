@@ -29,7 +29,7 @@
                     <li><a href="{{ url_for('main.index') }}" class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}">Home</a></li>
                     <li><a href="{{ url_for('main.grimoire') }}" class="nav-link {% if request.endpoint == 'main.grimoire' %}active{% endif %}">Grimoire Hub</a></li>
                     <li><a href="{{ url_for('main.archive') }}" class="nav-link {% if request.endpoint == 'main.archive' %}active{% endif %}">Archive & Spells</a></li>
-                    <li><a href="{{ url_for('main.admin') }}" class="nav-link {% if request.endpoint == 'main.admin' %}active{% endif %}">Admin</a></li>
+                    {% if config.ADMIN_PASSCODE %}<li><a href="{{ url_for('main.admin') }}" class="nav-link">Admin</a></li>{% endif %}
                 </ul>
             </nav>
 
@@ -57,6 +57,8 @@
 
         <!-- Footer -->
         <footer class="grimoire-footer">
+            <p>Educational crypto lab · All ciphers, keys and flags are fictional training artifacts.</p>
+            <p>Free demo: progress may reset when the server restarts. First visit after idle may take about a minute.</p>
             <p>BLACK BULLS — CRYPTO GRIMOIRE &bull; <span>SURPASS YOUR LIMITS</span> &bull; 2026</p>
         </footer>
     </div>

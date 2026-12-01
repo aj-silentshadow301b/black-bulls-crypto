@@ -1,0 +1,10 @@
+/* Canvas layout lives in grimoire-theme.css. Respect motion preferences. */
+@media (prefers-reduced-motion: reduce) {
+    #particle-canvas { display: none; }
+    *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; }
+}
+@media (max-width: 640px) {
+    .grimoire-navbar, .nav-links { flex-wrap: wrap; gap: .75rem; }
+    .flag-input-group { flex-wrap: wrap; }
+    .flag-input { min-width: 0; width: 100%; }
+}

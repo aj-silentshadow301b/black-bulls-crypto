@@ -13,3 +13,7 @@ class Config:
     FLAG_SUFFIX = "}"
     # The admin route is disabled unless an operator configures this value.
     ADMIN_PASSCODE = os.environ.get("ADMIN_PASSCODE", "")
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = os.environ.get("RENDER") == "true"
+    MAX_CONTENT_LENGTH = 8192

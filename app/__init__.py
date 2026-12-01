@@ -1,6 +1,7 @@
 import json
 import os
-from flask import Flask
+from flask import Flask, request, jsonify
+from urllib.parse import urlsplit
 from config import Config
 from app.database import db, init_db
 from app.models import Chapter, Challenge
@@ -8,6 +9,30 @@ from app.models import Chapter, Challenge
 def create_app(config_class=Config):
     app = Flask(__name__, template_folder='../templates', static_folder='../static')
     app.config.from_object(config_class)
+
+    @app.before_request
+    def isolate_lab():
+        # Only fixed toy artifacts are used; no user code, files, or remote URLs.
+        if request.method == 'POST' and request.path.startswith('/api/'):
+            origin = request.headers.get('Origin')
+            allowed = {'https://black-bulls-crypto-lab.pages.dev', request.host_url.rstrip('/')}
+            if origin and origin not in allowed:
+                return jsonify(status='error', message='Cross-site requests are disabled.'), 403
+            if not request.is_json:
+                return jsonify(status='error', message='A JSON request is required.'), 415
+
+    @app.after_request
+    def private_responses(response):
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        response.headers['X-Frame-Options'] = 'DENY'
+        response.headers['Referrer-Policy'] = 'same-origin'
+        response.headers['Cache-Control'] = 'no-store'
+        response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        return response
+
+    @app.get('/healthz')
+    def health():
+        return jsonify(status='ok', chapters=Chapter.query.count())
 
     # Initialize Database
     init_db(app)
@@ -71,4 +96,5 @@ def seed_database(app):
             db.session.commit()
             print("Database seeded with 12 chapters and challenges successfully.")
     except Exception as e:
-        print(f"Error seeding database: {e}")
+        db.session.rollback()
+        raise RuntimeError('Unable to seed challenge database') from e

@@ -2,7 +2,18 @@ from flask import Blueprint, jsonify, request
 from app.database import db
 from app.services.progress_service import ProgressService
 from app.services.crypto_engine import CryptoEngine
-from app.models import Challenge, PlayerProgress
+from app.models import Challenge, PlayerProgress, HintUsage, UnlockedSpell, Achievement, ChallengeAttempt
+
+
+def chapter_number(value):
+    if type(value) is not int or not 1 <= value <= 12:
+        return None
+    return value
+
+
+def is_unlocked(user_id, chapter_id):
+    prog = PlayerProgress.query.filter_by(user_id=user_id, chapter_id=chapter_id).first()
+    return prog and prog.status != 'sealed'
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -40,11 +51,16 @@ def get_challenge_data(chapter_id):
 @api_bp.route("/submit", methods=["POST"])
 def submit_flag():
     user = ProgressService.get_or_create_user()
-    data = request.get_json() or {}
-    chapter_id = data.get("chapter_id")
-    submitted = data.get("flag", "").strip()
-    if not chapter_id or not submitted:
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(status='error', message='Invalid JSON object.'), 400
+    chapter_id = chapter_number(data.get("chapter_id"))
+    submitted = data.get("flag", "")
+    if not chapter_id or not isinstance(submitted, str) or not submitted.strip() or len(submitted) > 512:
         return jsonify({"status": "error", "message": "Missing chapter_id or flag submission."}), 400
+    submitted = submitted.strip()
+    if not is_unlocked(user.id, chapter_id):
+        return jsonify(status='error', message='This chapter is sealed.'), 403
     chal = Challenge.query.filter_by(chapter_id=int(chapter_id)).first()
     if not chal:
         return jsonify({"status": "error", "message": "Challenge not found."}), 404
@@ -65,10 +81,14 @@ def submit_flag():
 @api_bp.route("/hint", methods=["POST"])
 def get_hint():
     user = ProgressService.get_or_create_user()
-    data = request.get_json() or {}
-    chapter_id, hint_index = data.get("chapter_id"), data.get("hint_index")
-    if not chapter_id or not hint_index:
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(status='error', message='Invalid JSON object.'), 400
+    chapter_id, hint_index = chapter_number(data.get("chapter_id")), data.get("hint_index")
+    if not chapter_id or type(hint_index) is not int:
         return jsonify({"status": "error", "message": "Missing parameters."}), 400
+    if not is_unlocked(user.id, chapter_id):
+        return jsonify(status='error', message='This chapter is sealed.'), 403
     chal = Challenge.query.filter_by(chapter_id=int(chapter_id)).first()
     if not chal:
         return jsonify({"status": "error", "message": "Challenge not found."}), 404
@@ -87,5 +107,7 @@ def reset_progress():
         prog.score = 0
         prog.solved_at = None
     user.current_chapter = 1
+    for model in (HintUsage, UnlockedSpell, Achievement, ChallengeAttempt):
+        model.query.filter_by(user_id=user.id).delete()
     db.session.commit()
     return jsonify({"status": "success", "message": "Progress has been reset."})

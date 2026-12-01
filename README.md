@@ -2,7 +2,31 @@
 
 A story-driven cryptography CTF built with Flask. Explore a 12-chapter dark-fantasy adventure, decode challenge artifacts, use progressive hints, track your score, and unlock story chapters.
 
-> **Status:** Personal learning project. The app is intended for local, authorized training environments. It is not hardened for public hosting.
+> **Status:** Educational web lab. All keys, ciphers and flags are fictional training artifacts. Never use these toy cryptographic parameters to protect real data.
+
+## Hosted lab
+
+Public entry point: https://black-bulls-crypto-lab.pages.dev
+
+The requested `black-bulls-crypto_lab.prages.dev` was corrected to use a valid, hyphenated Pages project name and the `pages.dev` suffix.
+
+- **GitHub:** source of truth on `main`.
+- **Cloudflare Pages:** project `black-bulls-crypto-lab`, root `cloudflare`, build `node build.mjs`, output `dist`. Set `LAB_ORIGIN` to the actual Render HTTPS origin in production and preview environments. Preview deployments are disabled by default.
+- **Render:** one free Python web service in Singapore; build `pip install -r requirements.txt`, start `gunicorn wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120`. Set a securely generated `SECRET_KEY` in Render environment settings. Leave `ADMIN_PASSCODE` unset. Python 3.12 is used.
+- `/healthz` returns readiness and the seeded chapter count. Do not add a paid database or disk without approval.
+
+The free Render server sleeps after inactivity and may take about a minute to wake. SQLite progress is temporary and may reset on restart or redeployment. This deployment has no durable accounts or password login. Hosting quotas still apply; no paid compute, database, disk or plan upgrade is required.
+
+Pages forwards only application routes to the fixed Render origin. Only CSS and JavaScript are copied into its public asset directory. Challenge hashes, unused hints, database files and application credentials are never copied there. The public GitHub repository contains intentionally solvable puzzle materials and hashes, which are not production secrets.
+
+## Validate before deploying
+
+```sh
+python -m unittest discover -s tests -v
+node cloudflare/build.mjs
+```
+
+Tests validate all 12 original puzzle artifacts against their hashes, full chapter progression, per-player isolation, sealed-chapter access, input validation, hint visibility and reset behavior. Build and public URL checks must pass before calling a release complete.
 
 ## Features
 

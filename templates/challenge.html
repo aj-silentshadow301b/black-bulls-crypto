@@ -160,12 +160,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Load initial hints if already used
-    const unlockedHints = {{ challenge.get_hints() | tojson | safe }};
+    const unlockedHints = {{ unlocked_hints | tojson }};
     const hintsUsedArr = {{ hints_used | tojson | safe }};
     hintsUsedArr.forEach(idx => {
         const hintBox = document.getElementById(`hint-content-${idx}`);
-        if (hintBox && unlockedHints[idx - 1]) {
-            hintBox.innerText = unlockedHints[idx - 1];
+        if (hintBox && unlockedHints[idx]) {
+            hintBox.innerText = unlockedHints[idx];
             hintBox.style.display = 'block';
         }
     });

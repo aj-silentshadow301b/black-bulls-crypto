@@ -77,7 +77,7 @@ class ProgressService:
         attempt = ChallengeAttempt(
             user_id=user_id,
             challenge_id=challenge_id,
-            submitted_flag=submitted_flag,
+            submitted_flag='[redacted]',
             is_correct=is_correct
         )
         db.session.add(attempt)
