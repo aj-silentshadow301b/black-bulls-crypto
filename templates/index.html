@@ -1,56 +1,31 @@
 {% extends 'base.html' %}
-
-{% block title %}BLACK BULLS — THE CRYPTO GRIMOIRE | Enter the Journey{% endblock %}
-
+{% block title %}Black Bulls | Enter the Crypto Grimoire{% endblock %}
 {% block content %}
-<section class="hero-section">
-    <!-- Five-Leaf Clover Glowing SVG Symbol -->
-    <svg class="five-leaf-symbol" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M50 10 C35 10 30 30 50 45 C70 30 65 10 50 10 Z" fill="url(#goldGrad)"/>
-        <path d="M90 50 C90 35 70 30 55 50 C70 70 90 65 90 50 Z" fill="url(#goldGrad)"/>
-        <path d="M50 90 C65 90 70 70 50 55 C30 70 35 90 50 90 Z" fill="url(#goldGrad)"/>
-        <path d="M10 50 C10 65 30 70 45 50 C30 30 10 35 10 50 Z" fill="url(#goldGrad)"/>
-        <path d="M50 45 C40 35 35 50 50 55 C65 50 60 35 50 45 Z" fill="#8A2BE2"/>
-        <circle cx="50" cy="50" r="6" fill="#FFD700" />
-        <defs>
-            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#FFD700" />
-                <stop offset="100%" stop-color="#AA7C11" />
-            </linearGradient>
-        </defs>
-    </svg>
-
-    <h1 class="hero-title">BLACK BULLS</h1>
-    <h2 class="hero-subtitle">THE CRYPTO GRIMOIRE</h2>
-    
-    <p class="hero-tagline">
-        "A forbidden Grimoire has opened. The magic knights of the Black Bulls call upon your mind to break ancient cipher seals."
-    </p>
-
-    <div style="display: flex; gap: 1.25rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem;">
-        <a href="{{ url_for('main.intro') }}" class="btn-grimoire-primary" id="btn-enter-journey">
-            <span>ENTER THE JOURNEY</span> ⚔️
-        </a>
-
-        <a href="{{ url_for('main.grimoire') }}" class="btn-grimoire-secondary">
-            <span>GRIMOIRE MAP</span> 📖
-        </a>
+<section class="command-strip" aria-label="Your adventure"><span><i>♣</i> CLOVER KINGDOM / BLACK BULLS SQUAD</span><span class="recruit-tag">{{ user.username }} <b>•</b> {% if stats.solved_count == 12 %}GRIMOIRE MASTER{% else %}MAGIC KNIGHT{% endif %}</span></section>
+<section class="anime-hero">
+    <div class="hero-copy">
+        <p class="eyebrow"><span></span> AN INTERACTIVE CRYPTOGRAPHY ADVENTURE</p>
+        <h1>NO MAGIC.<br>NO LIMITS.<br><em>JUST YOU.</em></h1>
+        <p class="hero-description">The forbidden Grimoire has chosen you. Join the Black Bulls, unravel ancient ciphers, and turn every broken seal into a new spell.</p>
+        <div class="hero-actions"><a href="{{ url_for('main.chapter_story', chapter_id=user.current_chapter) if stats.solved_count else url_for('main.intro') }}" class="btn-grimoire-primary" id="btn-enter-journey">{% if stats.solved_count %}CONTINUE YOUR JOURNEY{% else %}OPEN YOUR GRIMOIRE{% endif %}</a><a href="{{ url_for('main.grimoire') }}" class="text-link">Explore the chapters</a></div>
+        <div class="hero-footnote"><span>12 CHAPTERS</span><span>ONE FORBIDDEN GRIMOIRE</span></div>
     </div>
-
-    <!-- Stats Pill -->
-    <div style="margin-top: 3.5rem; display: flex; gap: 2rem; background: rgba(18, 20, 29, 0.8); padding: 1rem 2rem; border-radius: 30px; border: var(--border-gold);">
-        <div>
-            <span style="color: var(--text-muted); font-size: 0.85rem; display: block;">PROGRESS</span>
-            <strong style="color: var(--color-gold-bright); font-size: 1.2rem;">{{ stats.solved_count }} / 12 CHAPTERS</strong>
-        </div>
-        <div style="border-left: 1px solid rgba(255,255,255,0.1); padding-left: 2rem;">
-            <span style="color: var(--text-muted); font-size: 0.85rem; display: block;">SCORE</span>
-            <strong style="color: var(--color-cyan); font-size: 1.2rem;">{{ stats.total_score }} PTS</strong>
-        </div>
-        <div style="border-left: 1px solid rgba(255,255,255,0.1); padding-left: 2rem;">
-            <span style="color: var(--text-muted); font-size: 0.85rem; display: block;">SPELLS AWAKENED</span>
-            <strong style="color: var(--color-purple); font-size: 1.2rem;">{{ stats.spells_count }} SPELLS</strong>
-        </div>
+    <div class="grimoire-scene" role="img" aria-label="An enchanted Black Bulls grimoire and anti-magic sword surrounded by red mana and golden runes">
+        <span class="scene-word">ANTI<br>MAGIC</span><div class="rune-orbit orbit-one"></div><div class="rune-orbit orbit-two"></div>
+        <svg class="grimoire-art" viewBox="0 0 560 620" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs><linearGradient id="book-cover" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#434036"/><stop offset=".4" stop-color="#161719"/><stop offset="1" stop-color="#070809"/></linearGradient><linearGradient id="blade" x1="0" x2="1"><stop stop-color="#030406"/><stop offset=".52" stop-color="#24282c"/><stop offset=".55" stop-color="#72736d"/><stop offset=".6" stop-color="#16191b"/><stop offset="1" stop-color="#050607"/></linearGradient><linearGradient id="gold-edge"><stop stop-color="#6b5227"/><stop offset=".5" stop-color="#e2c27c"/><stop offset="1" stop-color="#554323"/></linearGradient><radialGradient id="red-mana"><stop stop-color="#d62d3b" stop-opacity=".42"/><stop offset="1" stop-color="#b51b2b" stop-opacity="0"/></radialGradient><filter id="mana-glow"><feGaussianBlur stdDeviation="5"/></filter></defs>
+            <circle cx="290" cy="330" r="245" fill="url(#red-mana)"/>
+            <g fill="none" stroke="#d53240"><path d="m145 535 60-90-25-56 30-61-12-74 53-86" stroke-width="8" filter="url(#mana-glow)"/><path d="m380 492 37-80-26-62 31-82-13-77" stroke-width="5" filter="url(#mana-glow)"/><path d="m135 530 68-89-20-50 33-66-14-70 48-82M385 495l40-84-24-61 30-80-14-87" stroke-width="1.5"/></g>
+            <g transform="translate(68 168) rotate(-15 190 180)"><path d="m46 33 259-9 32 21v323l-262 9-29-19Z" fill="#070808" stroke="#89734a" stroke-width="2"/><path d="m72 55 255-9v303L72 363Z" fill="#bbb09b"/><path d="m76 65 240-9M76 75l240-9M76 340l240-9M76 350l240-9" stroke="#665b44" stroke-width="3"/><path d="m45 33 260-9v316L45 354Z" fill="url(#book-cover)" stroke="url(#gold-edge)" stroke-width="3"/><path d="m59 47 231-9v288L59 340Z" fill="none" stroke="#75623d"/><path d="m73 62 202-8v258L73 325Z" fill="none" stroke="#443b2b"/><path d="m46 33 37-2-36 42Zm259-9v38l-39-36ZM45 354v-38l36 36Zm260-14-38 2 38-39Z" fill="url(#gold-edge)"/><path d="M37 45v299" stroke="#544b3b" stroke-width="9"/><g fill="#cdb16e" transform="translate(127 144)"><path d="M30 0C-5-16-12 20 20 27-12 31-1 63 28 42 22 74 55 74 49 42 76 63 91 33 58 27 91 15 65-13 43 9Z"/><path d="m38 35-1 38" stroke="#cdb16e" stroke-width="4"/></g><path d="m74 93 34-2m119-4 32-1M79 288l32-2m113-5 32-2" stroke="#b19459" stroke-width="2"/><text x="174" y="122" fill="#b8a173" font-size="10" text-anchor="middle" letter-spacing="5">FIVE LEAF</text><text x="175" y="276" fill="#b8a173" font-size="9" text-anchor="middle" letter-spacing="3">THE FORBIDDEN GRIMOIRE</text></g>
+            <g transform="translate(346 24) rotate(22 20 280)"><path d="M-13 101 7 60 40 101 50 396 18 447-19 397Z" fill="url(#blade)" stroke="#74756b" stroke-width="1.5"/><path d="m7 60 10 340 1 47M-13 101l18 10 14 286" fill="none" stroke="#94978c" stroke-opacity=".4"/><path d="M-41 397 72 397 70 411 26 421 26 498 13 512 0 498v-77l-39-9Z" fill="#191b1d" stroke="#8c7851" stroke-width="3"/><path d="m1 433 25 12m-25 2 25 12m-25 2 25 12m-25 2 25 12" stroke="#8c7851" stroke-width="3"/></g>
+            <g fill="#d4b778"><path d="m76 173 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/><path d="m466 379 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/><circle cx="431" cy="118" r="2"/><circle cx="107" cy="471" r="2"/></g>
+        </svg>
+        <div class="artifact-caption"><span class="caption-cross">✦</span><div><small>LEGENDARY ARTIFACT</small><strong>The Five-Leaf Grimoire</strong></div><span class="artifact-code">禁</span></div>
     </div>
 </section>
+<section class="journey-stats" aria-label="Your progress"><div class="stats-intro"><svg aria-hidden="true"><use href="#bull-crest"/></svg><div><span>YOUR SQUAD RECORD</span><strong>{% if stats.solved_count == 12 %}Grimoire Master{% elif stats.solved_count > 4 %}Senior Magic Knight{% else %}Black Bulls Recruit{% endif %}</strong></div></div><div><strong>{{ '%02d' % stats.solved_count }}<small> / 12</small></strong><span>SEALS BROKEN</span></div><div><strong>{{ stats.total_score }}<small> XP</small></strong><span>TOTAL SCORE</span></div><div><strong>{{ '%02d' % stats.spells_count }}</strong><span>SPELLS AWAKENED</span></div></section>
+<section class="chapter-preview"><div class="section-heading"><div><p class="eyebrow">YOUR PATH TO WIZARD KING</p><h2>Every seal. A new beginning.</h2></div><a class="text-link" href="{{ url_for('main.grimoire') }}">View all chapters</a></div><div class="preview-grid">
+    {% for number, character, technique, quote, rune in [(1,'Asta','BASE64 / ENCODING','The boy born without mana.','✦'),(2,'Yuno','CAESAR CIPHER','Chosen by the four-leaf clover.','❖'),(3,'Yami','VIGENÈRE CIPHER','Right here. Right now.','斬')] %}<a class="preview-card" href="{{ url_for('main.grimoire') }}"><div class="preview-top"><span>CHAPTER {{ '%02d' % number }}</span><span>{{ technique }}</span></div><div class="character-rune rune-{{ number }}" aria-hidden="true">{{ rune }}</div><p>{{ quote }}</p><h3>{{ character }}</h3><span class="card-open">EXPLORE CHAPTER</span></a>{% endfor %}
+</div></section>
+<section class="yami-quote"><span>“</span><blockquote>Surpass your limits.<br>Right here. Right now.</blockquote><p>CAPTAIN YAMI SUKEHIRO <i>／</i> BLACK BULLS</p></section>
 {% endblock %}

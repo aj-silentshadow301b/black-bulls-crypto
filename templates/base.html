@@ -10,10 +10,15 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/grimoire-theme.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/particles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/blackbulls.css') }}">
     
     {% block extra_css %}{% endblock %}
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+        <symbol id="bull-crest" viewBox="0 0 100 100"><path d="M19 14 12 37 27 49 33 37 29 29 38 35 50 32 62 35 71 29 67 37 73 49 88 37 81 14 95 28 93 46 77 61 68 63 63 80 50 91 37 80 32 63 23 61 7 46 5 28Z" fill="currentColor"/><path d="m34 49 12 5-8 6Zm32 0-12 5 8 6ZM43 72h14l-7 9Z" fill="#0b0c0e"/></symbol>
+    </defs></svg>
     <!-- HTML5 Canvas for Dynamic Mana Particles & Magical Runes -->
     <canvas id="particle-canvas"></canvas>
 
@@ -21,7 +26,8 @@
         <!-- Navigation Header -->
         <header class="grimoire-navbar">
             <a href="{{ url_for('main.index') }}" class="brand-logo" id="brand-logo-link">
-                <span>♣</span> BLACK BULLS <span>GRIMOIRE</span>
+                <svg class="brand-crest" aria-hidden="true"><use href="#bull-crest"/></svg>
+                <span class="brand-wordmark">BLACK BULLS<small>THE CRYPTO GRIMOIRE</small></span>
             </a>
             
             <nav>
@@ -41,7 +47,7 @@
         </header>
 
         <!-- Main Content Injection -->
-        <main class="main-content">
+        <main class="main-content" id="main-content">
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     <div class="flash-messages">
@@ -57,7 +63,7 @@
 
         <!-- Footer -->
         <footer class="grimoire-footer">
-            <p style="font-family: var(--font-heading); color: var(--color-gold-bright); letter-spacing: 1px;">Alwinjo (Silent Shadow)</p>
+            <div class="footer-mark"><svg aria-hidden="true"><use href="#bull-crest"/></svg><p>Alwinjo <span>(Silent Shadow)</span></p><span class="footer-motto">SURPASS YOUR LIMITS.</span></div>
             <p>Educational crypto lab · All ciphers, keys and flags are fictional training artifacts.</p>
             <p>Free demo: progress may reset when the server restarts. First visit after idle may take about a minute.</p>
             <p>BLACK BULLS — CRYPTO GRIMOIRE &bull; <span>SURPASS YOUR LIMITS</span> &bull; 2026</p>
@@ -70,6 +76,7 @@
     <script src="{{ url_for('static', filename='js/story_engine.js') }}"></script>
     <script src="{{ url_for('static', filename='js/challenge_engine.js') }}"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/interface.js') }}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>
