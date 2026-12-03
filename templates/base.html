@@ -37,6 +37,7 @@
                     <li><a href="{{ url_for('main.index') }}" class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}">Home</a></li>
                     <li><a href="{{ url_for('main.grimoire') }}" class="nav-link {% if request.endpoint == 'main.grimoire' %}active{% endif %}">Grimoire Hub</a></li>
                     <li><a href="{{ url_for('main.archive') }}" class="nav-link {% if request.endpoint == 'main.archive' %}active{% endif %}">Archive & Spells</a></li>
+                    <li><a href="https://alwinjo-silentshadow-portfolio.pages.dev/" class="nav-link" target="_blank" rel="noopener noreferrer">Portfolio</a></li>
                     {% if config.ADMIN_PASSCODE %}<li><a href="{{ url_for('main.admin') }}" class="nav-link">Admin</a></li>{% endif %}
                 </ul>
             </nav>
@@ -67,7 +68,7 @@
 
         <!-- Footer -->
         <footer class="grimoire-footer">
-            <div class="footer-mark"><svg aria-hidden="true"><use href="#bull-crest"/></svg><p>Alwinjo <span>(Silent Shadow)</span></p><span class="footer-motto">SURPASS YOUR LIMITS.</span></div>
+            <div class="footer-mark"><svg aria-hidden="true"><use href="#bull-crest"/></svg><p><a href="https://alwinjo-silentshadow-portfolio.pages.dev/" target="_blank" rel="noopener noreferrer" aria-label="Alwinjo (Silent Shadow) portfolio">Alwinjo <span>(Silent Shadow)</span></a></p><span class="footer-motto">SURPASS YOUR LIMITS.</span></div>
             <p>Educational crypto lab · All ciphers, keys and flags are fictional training artifacts.</p>
             <p>Free demo: progress may reset when the server restarts. First visit after idle may take about a minute.</p>
             <p>BLACK BULLS — CRYPTO GRIMOIRE &bull; <span>SURPASS YOUR LIMITS</span> &bull; 2026</p>
