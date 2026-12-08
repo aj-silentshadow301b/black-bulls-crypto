@@ -5,10 +5,28 @@ document.addEventListener('DOMContentLoaded', () => {
     // Sound Toggle Button
     const soundBtn = document.getElementById('sound-toggle-btn');
     if (soundBtn) {
-        soundBtn.addEventListener('click', () => {
-            if (window.soundEngine) {
-                const isMuted = window.soundEngine.toggleMute();
-                soundBtn.innerHTML = isMuted ? '🔇 SOUND OFF' : '🔊 SOUND ON';
+        const updateSoundButton = () => {
+            const muted = !window.soundEngine || window.soundEngine.isMuted;
+            soundBtn.textContent = muted ? '🔇 SOUND OFF' : '🔊 SOUND ON';
+            soundBtn.setAttribute('aria-pressed', String(!muted));
+            soundBtn.title = muted ? "Play Asta’s speech" : "Pause Asta’s speech";
+            soundBtn.setAttribute('aria-label', soundBtn.title);
+        };
+        updateSoundButton();
+        window.addEventListener('grimoire-sound-change', updateSoundButton);
+        soundBtn.addEventListener('click', async () => {
+            if (window.soundEngine && !soundBtn.disabled) {
+                soundBtn.disabled = true;
+                soundBtn.textContent = 'LOADING SOUND…';
+                try {
+                    await window.soundEngine.toggleMute();
+                    updateSoundButton();
+                } catch {
+                    updateSoundButton();
+                    soundBtn.textContent = '🔇 RETRY SOUND';
+                    soundBtn.title = 'Audio could not play. Click to retry.';
+                    soundBtn.setAttribute('aria-label', soundBtn.title);
+                } finally { soundBtn.disabled = false; }
             }
         });
     }

@@ -47,7 +47,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/_account_store') return accountStore(request,env);
     if (!['GET', 'HEAD', 'POST'].includes(request.method)) return new Response('Method not allowed', {status: 405});
-    if (request.method !== 'POST' && /^\/static\/(?:css|js|img)\/[a-zA-Z0-9_-]+\.(?:css|js|webp|png|jpg)$/.test(url.pathname)) {
+    if (request.method !== 'POST' && /^\/static\/(?:css|js|img|audio)\/[a-zA-Z0-9_-]+\.(?:css|js|webp|png|jpg|mp3)$/.test(url.pathname)) {
       return env.ASSETS.fetch(request);
     }
     const allowed = /^\/(?:|login|dashboard|about|rules|intro|grimoire|archive|healthz|chapter\/\d+|challenge\/\d+|api\/(?:account\/(?:login|register|logout)|progress|submit|hint|reset|challenge\/\d+))$/;

@@ -1,14 +1,38 @@
 /**
  * Web Audio API Sound Synthesizer for Black Bulls Crypto Grimoire.
- * Generates custom dark-fantasy anime audio cues natively without copyrighted audio assets.
+ * User-supplied Asta speech plus synthesized challenge cues, enabled by an explicit click.
  */
 class GrimoireSoundEngine {
     constructor() {
         this.ctx = null;
-        this.isMuted = false;
+        this.isMuted = true;
         this.volume = 0.3;
         this.ambientGain = null;
         this.isInitialized = false;
+        this.speech = document.createElement('audio');
+        this.speech.id = 'asta-speech-audio';
+        this.speech.src = '/static/audio/asta-speech.mp3';
+        this.speech.preload = 'none';
+        this.speech.volume = 0.55;
+        this.speech.hidden = true;
+        document.body.appendChild(this.speech);
+        this.speech.addEventListener('loadedmetadata', () => {
+            try {
+                const saved = Number(sessionStorage.getItem('asta-speech-position'));
+                if (Number.isFinite(saved) && saved > 0 && saved < this.speech.duration) this.speech.currentTime = saved;
+            } catch {}
+        }, {once:true});
+        this.speech.addEventListener('ended', () => {
+            this.isMuted = true;
+            this.speech.currentTime = 0;
+            this.rememberPosition();
+            this.ctx?.suspend().catch(() => {});
+            window.dispatchEvent(new Event('grimoire-sound-change'));
+        });
+        window.addEventListener('pagehide', () => {
+            this.rememberPosition();
+            this.speech.pause();
+        });
     }
 
     init() {
@@ -112,8 +136,30 @@ class GrimoireSoundEngine {
         osc.stop(now + 0.4);
     }
 
-    toggleMute() {
-        this.isMuted = !this.isMuted;
+    rememberPosition() {
+        try { sessionStorage.setItem('asta-speech-position', String(this.speech.currentTime)); } catch {}
+    }
+
+    async toggleMute() {
+        if (this.isMuted) {
+            this.init();
+            this.isMuted = false;
+            try {
+                // Call play directly during the click gesture, before waiting on the audio context.
+                const playback = this.speech.play();
+                if (this.ctx) this.ctx.resume().catch(() => {});
+                await playback;
+            } catch (error) {
+                this.isMuted = true;
+                this.speech.pause();
+                throw error;
+            }
+        } else {
+            this.isMuted = true;
+            this.speech.pause();
+            this.rememberPosition();
+            if (this.ctx) this.ctx.suspend().catch(() => {});
+        }
         return this.isMuted;
     }
 }
