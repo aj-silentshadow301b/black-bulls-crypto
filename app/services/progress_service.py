@@ -1,13 +1,15 @@
 from datetime import datetime
 import json
 import uuid
-from flask import session
+from flask import session, g
 from app.database import db
 from app.models import User, PlayerProgress, ChallengeAttempt, HintUsage, UnlockedSpell, Achievement, Challenge
 
 class ProgressService:
     @staticmethod
     def get_or_create_user(session_id=None):
+        if not session_id and getattr(g, 'account_user', None):
+            return g.account_user
         if not session_id:
             if 'user_session_id' not in session:
                 session['user_session_id'] = str(uuid.uuid4())

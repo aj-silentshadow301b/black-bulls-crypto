@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Black Bulls | Player Login{% endblock %}
+{% block content %}
+<section class="auth-layout"><div class="auth-story"><p class="eyebrow">YOUR GRIMOIRE. YOUR LEGEND.</p><h1>Never lose<br>your progress.</h1><p>Create a squad identity to save your chapters, score, spells and achievements across devices.</p><a href="/" class="text-link">Explore as a guest</a></div><div class="auth-card">
+    <div class="auth-tabs"><button type="button" data-auth-mode="login" aria-pressed="true" class="selected">Sign in</button><button type="button" data-auth-mode="register" aria-pressed="false">Create account</button></div>
+    <h2 id="auth-heading">Welcome back, knight.</h2><p id="auth-description">Continue the journey with your saved squad identity.</p>
+    <form id="account-form"><label for="account-username">Squad username</label><input id="account-username" name="username" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="Your squad name"><label for="account-password">Password</label><div class="password-field"><input id="account-password" name="password" type="password" autocomplete="current-password" required maxlength="128"><button id="show-password" type="button" aria-label="Show password" aria-pressed="false">Show</button></div><p class="auth-help" id="password-help">Keep your password private. No email address is collected.</p><label class="remember-check"><input type="checkbox" id="remember-account"> Remember me for 30 days on this device</label><button class="btn-grimoire-primary" id="account-submit" type="submit">SIGN IN</button><p id="account-message" role="status" aria-live="polite"></p></form>
+    <p class="auth-footnote">Account recovery is not available yet. Keep your username and password safe. Guest progress on this browser is copied when you create an account.</p>
+</div></section>
+{% endblock %}

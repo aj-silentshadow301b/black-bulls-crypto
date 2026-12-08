@@ -15,7 +15,17 @@ The requested `black-bulls-crypto_lab.prages.dev` was corrected to use a valid, 
 - **Render:** one free Python web service in Singapore; build `pip install -r requirements.txt`, start `gunicorn wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120`. Set a securely generated `SECRET_KEY` in Render environment settings. Leave `ADMIN_PASSCODE` unset. Python 3.12 is used.
 - `/healthz` returns readiness and the seeded chapter count. Do not add a paid database or disk without approval.
 
-The free Render server sleeps after inactivity and may take about a minute to wake. SQLite progress is temporary and may reset on restart or redeployment. This deployment has no durable accounts or password login. Hosting quotas still apply; no paid compute, database, disk or plan upgrade is required.
+The free Render server sleeps after inactivity and may take about a minute to wake. Guest progress is temporary. Registered accounts and their chapters, XP, hints, spells and achievements are stored in Cloudflare D1 and restored after restarts or on another device. Hosting quotas apply; no paid compute, database, disk or plan upgrade is required.
+
+## Player accounts
+
+`/login` supports registration and sign-in. Usernames are 3–24 letters, digits or underscores. Passwords require at least 15 characters and use salted Werkzeug scrypt hashes. No email is collected; password recovery is not implemented. Optional remember-me lasts 30 days. Signing out clears the current session.
+
+Cloudflare D1 database `black-bulls-player-accounts` is bound as `ACCOUNTS` in Pages production. Initialize it with `cloudflare/accounts-schema.sql`. Set a shared random `ACCOUNT_STORE_SECRET` privately in Cloudflare and Render; set Render's `ACCOUNT_STORE_URL` to `https://black-bulls-crypto-lab.pages.dev/_account_store`. Keep the existing `SECRET_KEY` stable. Never commit secret values.
+
+The private bridge accepts only bounded, timestamped HMAC-signed requests and fixed parameterized operations. Login limits persist per username and peer. Progress writes use optimistic versions so stale tabs cannot overwrite newer saves. Render restores saved state into its temporary SQLite cache on each request. Keep the configured single Gunicorn worker; a process lock serializes cache restoration and mutations. D1 is authoritative.
+
+Guest progress is copied on registration. Existing-account sign-in restores saved progress. Reset journey clears progress and achievements but preserves the account. New dashboard artwork is inspired by the supplied reference; player statistics are real. The custom five-leaf book remains in the expandable lore section. Public assets now include dashboard artwork as well as CSS and JavaScript.
 
 Pages forwards only application routes to the fixed Render origin. Only CSS and JavaScript are copied into its public asset directory. Challenge hashes, unused hints, database files and application credentials are never copied there. The public GitHub repository contains intentionally solvable puzzle materials and hashes, which are not production secrets.
 
@@ -24,6 +34,7 @@ Pages forwards only application routes to the fixed Render origin. Only CSS and 
 ```sh
 python -m unittest discover -s tests -v
 node cloudflare/build.mjs
+node --test tests/test_worker.mjs
 ```
 
 Tests validate all 12 original puzzle artifacts against their hashes, full chapter progression, per-player isolation, sealed-chapter access, input validation, hint visibility and reset behavior. Build and public URL checks must pass before calling a release complete.

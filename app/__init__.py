@@ -36,6 +36,8 @@ def create_app(config_class=Config):
 
     # Initialize Database
     init_db(app)
+    from app.accounts import init_accounts
+    init_accounts(app)
 
     # Register Blueprints
     from app.routes.main import main_bp
