@@ -7,8 +7,8 @@ from app.models import Challenge, PlayerProgress, User, ChallengeAttempt
 
 main_bp = Blueprint("main", __name__)
 
-@main_bp.route("/")
 @main_bp.route('/dashboard')
+@main_bp.route("/")
 def index():
     if request.path == '/dashboard' and not session.get('account_id'):
         return redirect('/login')

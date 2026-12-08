@@ -9,6 +9,7 @@ import time
 import uuid
 from datetime import datetime, timedelta
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 from flask import Blueprint, current_app, g, jsonify, render_template, request, session, make_response
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.database import db
@@ -34,13 +35,21 @@ def store(action, **payload):
     body = json.dumps(dict(action=action, ts=int(time.time()), **payload), separators=(',', ':')).encode()
     signature = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
     try:
-        req = Request(endpoint, data=body, headers={'Content-Type':'application/json', 'X-Lab-Signature':signature})
+        req = Request(endpoint, data=body, headers={'Content-Type':'application/json', 'Accept':'application/json', 'User-Agent':'BlackBullsAccountService/1.0', 'X-Lab-Signature':signature})
         with urlopen(req, timeout=20) as response:
             result = json.loads(response.read(65536))
         if not result.get('ok'):
             raise StoreError('Account service rejected operation')
         return result
+    except HTTPError as exc:
+        try:
+            reason = json.loads(exc.read(2048)).get('error', 'unavailable')
+        except Exception:
+            reason = 'non_json_response'
+        current_app.logger.warning('Account storage HTTP %s (%s)', exc.code, reason)
+        raise StoreError('Account storage unavailable') from exc
     except Exception as exc:
+        current_app.logger.warning('Account storage transport error (%s)', type(exc).__name__)
         raise StoreError('Account storage unavailable') from exc
 
 def export_state(user):

@@ -10,14 +10,15 @@ async function smallJSON(request) {
 }
 async function accountStore(request, env) {
   const reply = (value,status=200) => Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
-  if (request.method !== 'POST' || !env.ACCOUNT_STORE_SECRET || !env.ACCOUNTS) return reply({ok:false},404);
+  if (request.method !== 'POST' || !env.ACCOUNT_STORE_SECRET || !env.ACCOUNTS) return reply({ok:false,error:'storage_not_configured'},404);
   try {
     const {bytes,data} = await smallJSON(request);
     const signature = request.headers.get('X-Lab-Signature') || '';
-    if (!/^[0-9a-f]{64}$/.test(signature)) return reply({ok:false},403);
+    if (!/^[0-9a-f]{64}$/.test(signature)) return reply({ok:false,error:'signature_required'},403);
     const key = await crypto.subtle.importKey('raw',new TextEncoder().encode(env.ACCOUNT_STORE_SECRET),{name:'HMAC',hash:'SHA-256'},false,['verify']);
     const valid = await crypto.subtle.verify('HMAC',key,Uint8Array.from(signature.match(/../g),x=>parseInt(x,16)),bytes);
-    if (!valid || Math.abs(Date.now()/1000 - data.ts)>60) return reply({ok:false},403);
+    if (!valid) return reply({ok:false,error:'invalid_signature'},403);
+    if (!Number.isFinite(data.ts) || Math.abs(Date.now()/1000-data.ts)>60) return reply({ok:false,error:'expired_request'},403);
     const db = env.ACCOUNTS;
     const decode = row => row ? {...row,state:JSON.parse(row.state)} : null;
     switch(data.action) {
@@ -39,7 +40,7 @@ async function accountStore(request, env) {
       }
       default:return reply({ok:false},400);
     }
-  } catch { return reply({ok:false},503); }
+  } catch (error) { console.warn('Account storage failure',error.name,error.message); return reply({ok:false,error:'storage_operation_failed'},503); }
 }
 export default {
   async fetch(request, env) {
