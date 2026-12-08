@@ -78,15 +78,17 @@
         </footer>
     </div>
 
+    <!-- Version the core scripts together so cached pages cannot mix bootstraps. -->
+    {% set script_version = "continuous-audio-20261208" %}
     <!-- JS Core Engine -->
-    <script src="{{ url_for('static', filename='js/sound_engine.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/particle_engine.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/story_engine.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/challenge_engine.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/interface.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/cyberfx.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/accounts.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/sound_engine.js') }}?v={{ script_version }}"></script>
+    <script src="{{ url_for('static', filename='js/particle_engine.js') }}?v={{ script_version }}"></script>
+    <script src="{{ url_for('static', filename='js/story_engine.js') }}?v={{ script_version }}"></script>
+    <script src="{{ url_for('static', filename='js/challenge_engine.js') }}?v={{ script_version }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}?v={{ script_version }}"></script>
+    <script src="{{ url_for('static', filename='js/interface.js') }}?v={{ script_version }}"></script>
+    <script src="{{ url_for('static', filename='js/cyberfx.js') }}?v={{ script_version }}"></script>
+    <script src="{{ url_for('static', filename='js/accounts.js') }}?v={{ script_version }}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>
