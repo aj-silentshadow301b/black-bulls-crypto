@@ -13,6 +13,9 @@ class GrimoireSoundEngine {
         this.speech.id = 'asta-speech-audio';
         this.speech.src = '/static/audio/asta-speech.mp3';
         this.speech.preload = 'none';
+        this.speech.loop = true;
+        this.wantsSound = false;
+        try { this.wantsSound = sessionStorage.getItem('grimoire-sound-enabled') === 'true'; } catch {}
         this.speech.volume = 0.55;
         this.speech.hidden = true;
         document.body.appendChild(this.speech);
@@ -22,17 +25,23 @@ class GrimoireSoundEngine {
                 if (Number.isFinite(saved) && saved > 0 && saved < this.speech.duration) this.speech.currentTime = saved;
             } catch {}
         }, {once:true});
-        this.speech.addEventListener('ended', () => {
-            this.isMuted = true;
-            this.speech.currentTime = 0;
-            this.rememberPosition();
-            this.ctx?.suspend().catch(() => {});
-            window.dispatchEvent(new Event('grimoire-sound-change'));
-        });
+        this.speech.addEventListener('timeupdate', () => this.rememberPosition());
         window.addEventListener('pagehide', () => {
             this.rememberPosition();
             this.speech.pause();
         });
+        window.addEventListener('pageshow', () => {
+            if (this.wantsSound) this.startPlayback().catch(() => {});
+        });
+        // Some browsers require a fresh gesture after a full page navigation.
+        // Keep the user's ON preference and retry on their next interaction.
+        const unlock = event => {
+            if (event.target?.closest?.('#sound-toggle-btn')) return;
+            if (this.wantsSound && this.isMuted) this.startPlayback().catch(() => {});
+        };
+        document.addEventListener('pointerdown', unlock);
+        document.addEventListener('keydown', unlock);
+        if (this.wantsSound) this.startPlayback().catch(() => {});
     }
 
     init() {
@@ -140,12 +149,13 @@ class GrimoireSoundEngine {
         try { sessionStorage.setItem('asta-speech-position', String(this.speech.currentTime)); } catch {}
     }
 
-    async toggleMute() {
-        if (this.isMuted) {
-            this.init();
-            this.isMuted = false;
+    async startPlayback() {
+        if (this.pendingPlayback) return this.pendingPlayback;
+        this.init();
+        this.isMuted = false;
+        this.pendingPlayback = (async () => {
             try {
-                // Call play directly during the click gesture, before waiting on the audio context.
+                // Keep play() inside the gesture for browsers with autoplay restrictions.
                 const playback = this.speech.play();
                 if (this.ctx) this.ctx.resume().catch(() => {});
                 await playback;
@@ -153,14 +163,32 @@ class GrimoireSoundEngine {
                 this.isMuted = true;
                 this.speech.pause();
                 throw error;
+            } finally {
+                this.pendingPlayback = null;
+                window.dispatchEvent(new Event('grimoire-sound-change'));
             }
+        })();
+        return this.pendingPlayback;
+    }
+
+    async toggleMute() {
+        if (this.isMuted) {
+            this.wantsSound = true;
+            this.rememberPreference();
+            await this.startPlayback();
         } else {
+            this.wantsSound = false;
+            this.rememberPreference();
             this.isMuted = true;
             this.speech.pause();
             this.rememberPosition();
             if (this.ctx) this.ctx.suspend().catch(() => {});
         }
         return this.isMuted;
+    }
+
+    rememberPreference() {
+        try { sessionStorage.setItem('grimoire-sound-enabled', String(this.wantsSound)); } catch {}
     }
 }
 
