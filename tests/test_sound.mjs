@@ -34,3 +34,9 @@ test('autoplay rejection preserves the ON preference and retries on interaction'
     await assert.rejects(engine.pendingPlayback);assert.equal(engine.isMuted,true);assert.equal(audio.paused,true);assert.equal(engine.wantsSound,true);
     audio.play=async function(){this.paused=false;};document.dispatchEvent(new Event('pointerdown'));await engine.pendingPlayback;assert.equal(audio.paused,false);assert.equal(engine.isMuted,false);
 });
+
+test('Back history respects OFF selected on a later page',async()=>{
+    const first=setup();await first.engine.toggleMute();first.window.dispatchEvent(new Event('pagehide'));
+    const next=setup({storage:first.storage});await next.engine.pendingPlayback;await next.engine.toggleMute();
+    first.window.dispatchEvent(new Event('pageshow'));assert.equal(first.audio.paused,true);assert.equal(first.engine.isMuted,true);assert.equal(first.engine.wantsSound,false);
+});

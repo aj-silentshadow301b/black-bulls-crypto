@@ -31,7 +31,15 @@ class GrimoireSoundEngine {
             this.speech.pause();
         });
         window.addEventListener('pageshow', () => {
+            // A restored history page may contain a preference from before OFF was clicked.
+            try { this.wantsSound = sessionStorage.getItem('grimoire-sound-enabled') === 'true'; } catch {}
             if (this.wantsSound) this.startPlayback().catch(() => {});
+            else {
+                this.isMuted = true;
+                this.speech.pause();
+                this.ctx?.suspend().catch(() => {});
+                window.dispatchEvent(new Event('grimoire-sound-change'));
+            }
         });
         // Some browsers require a fresh gesture after a full page navigation.
         // Keep the user's ON preference and retry on their next interaction.
