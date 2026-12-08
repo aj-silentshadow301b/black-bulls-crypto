@@ -1,13 +1,14 @@
-document.addEventListener('DOMContentLoaded', () => {
+window.onGrimoirePage(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const toggle = document.getElementById('effects-toggle');
     let enabled = !reduced.matches;
     try { enabled = enabled && localStorage.getItem('blackbulls-effects') !== 'off'; } catch {}
     function updateEffects() { document.body.classList.toggle('effects-off', !enabled); toggle.textContent = enabled ? 'FX ON' : 'FX OFF'; toggle.setAttribute('aria-pressed', String(enabled)); }
     toggle.addEventListener('click', () => { enabled = !enabled; updateEffects(); try { localStorage.setItem('blackbulls-effects', enabled ? 'on' : 'off'); } catch {} });
-    reduced.addEventListener('change', e => { if (e.matches) { enabled = false; updateEffects(); } }); updateEffects();
+    const motionChange = e => { if (e.matches) { enabled = false; updateEffects(); } };
+    reduced.addEventListener('change', motionChange); updateEffects();
     const start = Date.now();
-    setInterval(() => { if (document.hidden) return; const s = Math.floor((Date.now() - start) / 1000); document.getElementById('lab-session-clock').textContent = `SESSION ${String(Math.floor(s / 60)).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`; }, 1000);
+    const clock = setInterval(() => { if (document.hidden) return; const s = Math.floor((Date.now() - start) / 1000); document.getElementById('lab-session-clock').textContent = `SESSION ${String(Math.floor(s / 60)).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`; }, 1000);
     function connection() { document.getElementById('lab-link-status').textContent = navigator.onLine ? 'LAB READY' : 'BROWSER OFFLINE'; }
     addEventListener('online', connection); addEventListener('offline', connection); connection();
     const observer = new IntersectionObserver(entries => { for (const e of entries) if (e.isIntersecting) { e.target.classList.add('fx-visible'); observer.unobserve(e.target); } }, {threshold:0.08});
@@ -27,4 +28,5 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
     const status = document.getElementById('submission-status-msg'); if (status) { status.setAttribute('role','status'); status.setAttribute('aria-live','polite'); }
     const input = document.getElementById('flag-input-field'); if (input) { input.maxLength = 512; input.spellcheck = false; input.setAttribute('aria-label','Flag solution in OFFHA format'); }
+    return () => { clearInterval(clock); observer.disconnect(); reduced.removeEventListener('change', motionChange); removeEventListener('online', connection); removeEventListener('offline', connection); };
 });

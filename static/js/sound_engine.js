@@ -9,6 +9,9 @@ class GrimoireSoundEngine {
         this.volume = 0.3;
         this.ambientGain = null;
         this.isInitialized = false;
+        this.savedPosition = 0;
+        this.positionRestored = false;
+        try { this.savedPosition = Number(sessionStorage.getItem('asta-speech-position')) || 0; } catch {}
         this.speech = document.createElement('audio');
         this.speech.id = 'asta-speech-audio';
         this.speech.src = '/static/audio/asta-speech.mp3';
@@ -20,10 +23,10 @@ class GrimoireSoundEngine {
         this.speech.hidden = true;
         document.body.appendChild(this.speech);
         this.speech.addEventListener('loadedmetadata', () => {
-            try {
-                const saved = Number(sessionStorage.getItem('asta-speech-position'));
-                if (Number.isFinite(saved) && saved > 0 && saved < this.speech.duration) this.speech.currentTime = saved;
-            } catch {}
+            if (Number.isFinite(this.savedPosition) && this.savedPosition > 0 && this.savedPosition < this.speech.duration) {
+                this.speech.currentTime = this.savedPosition;
+            }
+            this.positionRestored = true;
         }, {once:true});
         this.speech.addEventListener('timeupdate', () => this.rememberPosition());
         window.addEventListener('pagehide', () => {
@@ -154,6 +157,7 @@ class GrimoireSoundEngine {
     }
 
     rememberPosition() {
+        if (!this.positionRestored) return;
         try { sessionStorage.setItem('asta-speech-position', String(this.speech.currentTime)); } catch {}
     }
 

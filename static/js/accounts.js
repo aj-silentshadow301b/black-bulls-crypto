@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+window.onGrimoirePage(() => {
     const form=document.getElementById('account-form');
     let mode='login';
     const input=document.getElementById('account-password');

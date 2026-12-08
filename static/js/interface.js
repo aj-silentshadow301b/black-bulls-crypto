@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => {
+window.onGrimoirePage(() => {
     const tabs = [...document.querySelectorAll('[data-chapter-filter]')];
     const cards = [...document.querySelectorAll('[data-chapter-status]')];
     const search = document.getElementById('chapter-search');

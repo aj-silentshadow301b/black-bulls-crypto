@@ -76,6 +76,7 @@ class GrimoireChallengeEngine {
             });
 
             const data = await resp.json();
+            if (window.challengeEngine !== this) return;
 
             if (data.is_correct) {
                 if (window.soundEngine) window.soundEngine.playSuccessChime();
@@ -85,14 +86,17 @@ class GrimoireChallengeEngine {
                 this.triggerFailureAnimation(data.message);
             }
         } catch (err) {
+            if (window.challengeEngine !== this) return;
             console.error('Submission error:', err);
             if (statusMsg) {
                 statusMsg.innerText = 'Lab unavailable or waking up. Your flag is still here; retry in a minute.';
             }
         } finally {
             this.submitting = false; button.disabled = false; button.textContent = 'CAST SPELL';
-            document.getElementById('flag-submit-form').removeAttribute('aria-busy');
-            document.querySelector('.grimoire-artifact-box').classList.remove('verifying');
+            if (window.challengeEngine === this) {
+                document.getElementById('flag-submit-form')?.removeAttribute('aria-busy');
+                document.querySelector('.grimoire-artifact-box')?.classList.remove('verifying');
+            }
         }
     }
 
@@ -149,6 +153,7 @@ class GrimoireChallengeEngine {
             });
 
             const data = await resp.json();
+            if (window.challengeEngine !== this) return;
             if (data.status === 'success') {
                 const hintContainer = document.getElementById(`hint-content-${hintIndex}`);
                 const hintBtn = document.getElementById(`btn-hint-${hintIndex}`);

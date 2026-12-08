@@ -18,14 +18,14 @@ test('first visit is silent; explicit toggle starts, pauses and resumes a loopin
     await engine.toggleMute();assert.equal(audio.currentTime,12);assert.equal(audio.paused,false);
 });
 test('enabled sound resumes its saved position on a new page and stops persisting after OFF',async()=>{
-    const first=setup();await first.engine.toggleMute();first.audio.currentTime=37;
+    const first=setup();await first.engine.toggleMute();first.audio.dispatchEvent(new Event('loadedmetadata'));first.audio.currentTime=37;
     first.window.dispatchEvent(new Event('pagehide'));assert.equal(first.audio.paused,true);
     const next=setup({storage:first.storage});await next.engine.pendingPlayback;
     next.audio.dispatchEvent(new Event('loadedmetadata'));assert.equal(next.audio.currentTime,37);assert.equal(next.audio.paused,false);assert.equal(next.engine.isMuted,false);
     await next.engine.toggleMute();const off=setup({storage:first.storage});assert.equal(off.audio.playCalls,0);assert.equal(off.engine.isMuted,true);
 });
 test('time updates save progress and back navigation restarts enabled audio',async()=>{
-    const {engine,audio,window,storage}=setup();await engine.toggleMute();audio.currentTime=60;
+    const {engine,audio,window,storage}=setup();await engine.toggleMute();audio.dispatchEvent(new Event('loadedmetadata'));audio.currentTime=60;
     audio.dispatchEvent(new Event('timeupdate'));assert.equal(storage.get('asta-speech-position'),'60');
     window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'));await engine.pendingPlayback;assert.equal(audio.paused,false);
 });
@@ -39,4 +39,13 @@ test('Back history respects OFF selected on a later page',async()=>{
     const first=setup();await first.engine.toggleMute();first.window.dispatchEvent(new Event('pagehide'));
     const next=setup({storage:first.storage});await next.engine.pendingPlayback;await next.engine.toggleMute();
     first.window.dispatchEvent(new Event('pageshow'));assert.equal(first.audio.paused,true);assert.equal(first.engine.isMuted,true);assert.equal(first.engine.wantsSound,false);
+});
+
+test('early timeupdate cannot erase the saved position before metadata restores it',async()=>{
+    const storage=new Map([['grimoire-sound-enabled','true'],['asta-speech-position','125']]);
+    const {engine,audio,window}=setup({storage});await engine.pendingPlayback;
+    audio.dispatchEvent(new Event('timeupdate'));window.dispatchEvent(new Event('pagehide'));
+    assert.equal(storage.get('asta-speech-position'),'125');
+    audio.dispatchEvent(new Event('loadedmetadata'));assert.equal(audio.currentTime,125);
+    audio.currentTime=130;audio.dispatchEvent(new Event('timeupdate'));assert.equal(storage.get('asta-speech-position'),'130');
 });
